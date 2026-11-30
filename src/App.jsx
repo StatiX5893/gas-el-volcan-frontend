@@ -25,10 +25,10 @@ import PanelRepartidor from './pages/PanelRepartidor.jsx'
 import MisPedidos from './pages/MisPedidos.jsx'
 import { usuariosPrueba } from './utils/usuariosPrueba'
 import { validarDireccion } from './utils/direccionDespacho.js'
+import { listarProductosAPI } from './service/api.js'
 
 function App() {
   const [productos, setProductos] = useState([])
-  const [productosCargados, setProductosCargados] = useState(false)
 
   const [usuario, setUsuario] = useState(() => {
     try {
@@ -211,6 +211,7 @@ function App() {
 
   const cerrarSesion = () => {
     sessionStorage.removeItem('usuarioGas')
+    localStorage.removeItem('gasToken')
     setUsuario(null)
   }
 
@@ -278,42 +279,34 @@ function App() {
   }
 
   useEffect(() => {
+    let cancelado = false
+
     const cargarProductos = async () => {
       try {
-        const guardados = localStorage.getItem('productosGas')
+        const datos = await listarProductosAPI()
 
-        if (guardados !== null) {
-          const datos = JSON.parse(guardados)
-
-          if (Array.isArray(datos)) {
-            setProductos(datos)
-            return
-          }
+        if (!Array.isArray(datos)) {
+          throw new Error('La API no devolvió una lista de productos.')
         }
 
-        const respuesta = await fetch('/data/productos.json')
-
-        if (!respuesta.ok) {
-          throw new Error('No se pudo cargar el catálogo')
+        if (!cancelado) {
+          setProductos(datos.filter((producto) => producto.activo !== false))
         }
-
-        const datos = await respuesta.json()
-        setProductos(datos)
       } catch (error) {
-        console.error('Error al cargar productos:', error)
-      } finally {
-        setProductosCargados(true)
+        console.error('Error al cargar productos desde el backend:', error)
+
+        if (!cancelado) {
+          setProductos([])
+        }
       }
     }
 
     cargarProductos()
-  }, [])
 
-  useEffect(() => {
-    if (productosCargados) {
-      localStorage.setItem('productosGas', JSON.stringify(productos))
+    return () => {
+      cancelado = true
     }
-  }, [productos, productosCargados])
+  }, [])
 
   const [carrito, setCarrito] = useState(() => {
     try {
@@ -665,11 +658,7 @@ function App() {
           <Route
             path="/login"
             element={
-              <Login
-                iniciarSesion={iniciarSesion}
-                ingresarCliente={ingresarCliente}
-                ingresarRepartidor={ingresarRepartidor}
-              />
+              <Login iniciarSesion={iniciarSesion} />
             }
           />
 
