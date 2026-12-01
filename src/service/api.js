@@ -24,12 +24,15 @@ export async function apiRequest(
   const datos = await respuesta.json().catch(() => null)
 
   if (!respuesta.ok) {
-    throw new Error(datos?.message || `Error ${respuesta.status} al llamar a la API`)
+    throw new Error(
+      datos?.message || `Error ${respuesta.status} al llamar a la API`
+    )
   }
 
   return datos
 }
 
+// Iniciar sesión
 export function iniciarSesionAPI(correo, clave) {
   return apiRequest('/auth/login', {
     method: 'POST',
@@ -38,6 +41,7 @@ export function iniciarSesionAPI(correo, clave) {
   })
 }
 
+// Registrar usuario
 export function registrarUsuarioAPI(usuario) {
   return apiRequest('/auth/registro', {
     method: 'POST',
@@ -46,6 +50,10 @@ export function registrarUsuarioAPI(usuario) {
   })
 }
 
+// Consultar productos sin autenticación
 export function listarProductosAPI() {
-  return apiRequest('/productos')
+  return apiRequest('/productos', {
+    method: 'GET',
+    token: null
+  })
 }
