@@ -31,12 +31,12 @@ function PanelRepartidor({ pedidos = [], usuario, actualizarEstadoPedido }) {
     camino: 'entregado'
   }
 
-  const cambiarEstado = (pedido) => {
+  const cambiarEstado = async (pedido) => {
     const nuevoEstado = siguientesEstados[pedido.estado]
 
     if (!nuevoEstado) return
 
-    const resultado = actualizarEstadoPedido(pedido.id, nuevoEstado)
+    const resultado = await actualizarEstadoPedido(pedido.id, nuevoEstado)
 
     setMensaje(resultado.mensaje)
     setError(!resultado.correcto)
