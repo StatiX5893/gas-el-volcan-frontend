@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { Container, Card, Form, Button, Alert } from 'react-bootstrap'
 import { Link, useNavigate } from 'react-router-dom'
-import { iniciarSesionAPI } from '../service/api.js'
+import { useSesion } from '../context/SesionContext.jsx'
 
-function Login({ iniciarSesion }) {
+function Login() {
+  const { iniciarSesion } = useSesion()
   const [correo, setCorreo] = useState('')
   const [clave, setClave] = useState('')
   const [error, setError] = useState('')
@@ -16,32 +17,14 @@ function Login({ iniciarSesion }) {
     setCargando(true)
 
     try {
-      const respuesta = await iniciarSesionAPI(correo.trim().toLowerCase(), clave)
-      localStorage.setItem('gasToken', respuesta.token)
-
-      const roles = {
-        ADMIN: 'admin',
-        VENDEDOR: 'vendedor',
-        CLIENTE: 'cliente',
-        REPARTIDOR: 'repartidor'
-      }
-
-      const usuario = {
-        id: respuesta.usuarioId,
-        run: respuesta.run,
-        nombre: respuesta.nombre,
-        correo: respuesta.correo,
-        rol: roles[respuesta.rol] || respuesta.rol.toLowerCase()
-      }
-
-      iniciarSesion(usuario)
+      const usuario = await iniciarSesion(correo.trim().toLowerCase(), clave)
 
       if (usuario.rol === 'admin') {
         navigate('/admin/productos')
       } else if (usuario.rol === 'repartidor') {
         navigate('/repartidor')
       } else if (usuario.rol === 'vendedor') {
-        navigate('/productos')
+        navigate('/admin/pedidos')
       } else {
         navigate('/')
       }

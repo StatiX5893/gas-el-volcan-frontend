@@ -78,7 +78,7 @@ describe('PanelRepartidor - Gas El Volcán', () => {
       'actualizarEstadoPedido'
     )
 
-    actualizarEstadoPedido.and.returnValue({
+    actualizarEstadoPedido.and.resolveTo({
       correcto: true,
       mensaje: 'Estado del pedido actualizado correctamente.'
     })
@@ -92,7 +92,7 @@ describe('PanelRepartidor - Gas El Volcán', () => {
     contenedor.remove()
   })
 
-  it('debe mostrar solo sus entregas, avanzar estados y bloquear pedidos entregados', () => {
+  it('debe mostrar solo sus entregas, avanzar estados y bloquear pedidos entregados', async () => {
     act(() => {
       root.render(
         <PanelRepartidor
@@ -133,7 +133,7 @@ describe('PanelRepartidor - Gas El Volcán', () => {
 
     expect(botonesAvanzar.length).toBe(1)
 
-    act(() => {
+    await act(async () => {
       botonAvanzar.click()
     })
 
