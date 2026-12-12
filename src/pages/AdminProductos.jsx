@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Container, Table, Form, Button } from 'react-bootstrap'
+import { Container, Table, Form, Button, Alert } from 'react-bootstrap'
 
 const formularioInicial = {
   nombre: '',
@@ -9,7 +9,8 @@ const formularioInicial = {
   descuento: ''
 }
 
-function AdminProductos({ productos, setProductos }) {
+function AdminProductos({ productos, crearProducto, actualizarProducto, eliminarProducto }) {
+  const [error, setError] = useState('')
   const [formulario, setFormulario] = useState(formularioInicial)
   const [idEditando, setIdEditando] = useState(null)
 
@@ -23,7 +24,7 @@ function AdminProductos({ productos, setProductos }) {
   }
 
 
-  const guardarProducto = (evento) => {
+  const guardarProducto = async (evento) => {
     evento.preventDefault()
 
     const datos = {
@@ -45,46 +46,20 @@ function AdminProductos({ productos, setProductos }) {
       datos.descuento > 100
     ) return
 
-    if (idEditando !== null) {
-      setProductos((actuales) =>
-        actuales.map((producto) =>
-          producto.id === idEditando
-            ? { ...producto, ...datos }
-            : producto
-        )
-      )
-    } else {
-      const numeros = productos
-        .map((producto) => String(producto.id))
-        .filter((id) => /^CL\d+$/.test(id))
-        .map((id) => Number(id.slice(2)))
+    setError('')
 
-      const ultimoGuardado = Number(
-        localStorage.getItem('ultimoIdProducto') || 0
-      )
-
-      const siguienteNumero =
-        Math.max(0, ultimoGuardado, ...numeros) + 1
-
-      const nuevoId = `CL${String(siguienteNumero).padStart(3, '0')}`
-
-      localStorage.setItem(
-        'ultimoIdProducto',
-        String(siguienteNumero)
-      )
-
-      const nuevoProducto = {
-        id: nuevoId,
-        ...datos,
-        descripcion: '',
-        imagen: 'img/logovolcan.jpg'
+    try {
+      if (idEditando !== null) {
+        const actual = productos.find((producto) => producto.id === idEditando)
+        await actualizarProducto(idEditando, { ...actual, ...datos })
+      } else {
+        await crearProducto({ ...datos, descripcion: '', imagen: 'img/logovolcan.jpg' })
       }
-
-      setProductos((actuales) => [...actuales, nuevoProducto])
+      setFormulario(formularioInicial)
+      setIdEditando(null)
+    } catch (errorGuardado) {
+      setError(errorGuardado.message)
     }
-
-    setFormulario(formularioInicial)
-    setIdEditando(null)
   }
 
 
@@ -100,20 +75,15 @@ function AdminProductos({ productos, setProductos }) {
     })
   }
 
-  const eliminarProducto = (id) => {
-    const confirmar = window.confirm(
-      '¿Seguro que deseas eliminar este producto?'
-    )
+  const confirmarEliminacion = async (id) => {
+    if (!window.confirm('¿Seguro que deseas eliminar este producto?')) return
 
-    if (!confirmar) return
-
-    setProductos((actuales) =>
-      actuales.filter((producto) => producto.id !== id)
-    )
-
-    if (idEditando === id) {
-      setFormulario(formularioInicial)
-      setIdEditando(null)
+    setError('')
+    try {
+      await eliminarProducto(id)
+      if (idEditando === id) cancelarEdicion()
+    } catch (errorEliminacion) {
+      setError(errorEliminacion.message)
     }
   }
 
@@ -133,6 +103,8 @@ function AdminProductos({ productos, setProductos }) {
       <h2 className="h4 mt-4">
         {idEditando !== null ? 'Editar producto' : 'Agregar producto'}
       </h2>
+
+      {error && <Alert variant="danger">{error}</Alert>}
 
       <Form onSubmit={guardarProducto} className="mb-4">
         <Form.Group className="mb-3">
@@ -235,7 +207,7 @@ function AdminProductos({ productos, setProductos }) {
           ) : (
             productos.map((producto) => (
               <tr key={producto.id}>
-                <td>{producto.id}</td>
+                <td>{producto.codigo ?? producto.id}</td>
                 <td>{producto.nombre}</td>
                 <td>{producto.categoria}</td>
                 <td>
@@ -255,7 +227,7 @@ function AdminProductos({ productos, setProductos }) {
                   <Button
                     variant="danger"
                     size="sm"
-                    onClick={() => eliminarProducto(producto.id)}
+                    onClick={() => confirmarEliminacion(producto.id)}
                   >
                     Eliminar
                   </Button>

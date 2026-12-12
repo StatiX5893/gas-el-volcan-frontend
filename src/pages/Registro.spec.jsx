@@ -20,10 +20,7 @@ describe('Registro - Gas El Volcán', () => {
     root = createRoot(contenedor)
 
     registrarCliente = jasmine.createSpy('registrarCliente')
-    registrarCliente.and.returnValue({
-      correcto: true,
-      mensaje: 'Cuenta creada correctamente.'
-    })
+    registrarCliente.and.resolveTo({})
   })
 
   afterEach(() => {
@@ -38,7 +35,7 @@ describe('Registro - Gas El Volcán', () => {
     act(() => {
       root.render(
         <MemoryRouter>
-          <Registro registrarCliente={registrarCliente} />
+          <Registro registrarUsuario={registrarCliente} />
         </MemoryRouter>
       )
     })
@@ -77,8 +74,8 @@ describe('Registro - Gas El Volcán', () => {
     cambiarCampo('apellidoPaterno', 'Gonzalez')
     cambiarCampo('apellidoMaterno', 'Munoz')
     cambiarCampo('correo', correo)
-    cambiarCampo('clave', '123456')
-    cambiarCampo('confirmarClave', '123456')
+    cambiarCampo('clave', 'Clave1234')
+    cambiarCampo('confirmarClave', 'Clave1234')
     cambiarCampo('region', 'Ñuble')
     cambiarCampo('comuna', 'Chillán')
     cambiarCampo('calle', 'Av. Argentina')
@@ -86,10 +83,10 @@ describe('Registro - Gas El Volcán', () => {
     cambiarCampo('departamento', '302')
   }
 
-  const enviarFormulario = () => {
+  const enviarFormulario = async () => {
     const formulario = contenedor.querySelector('form')
 
-    act(() => {
+    await act(async () => {
       formulario.dispatchEvent(
         new Event('submit', {
           bubbles: true,
@@ -109,11 +106,11 @@ describe('Registro - Gas El Volcán', () => {
     expect(limpiarRUN('12.345.678-k')).toBe('12.345.678-K')
   })
 
-  it('debe rechazar un correo no permitido en el registro', () => {
+  it('debe rechazar un correo no permitido en el registro', async () => {
     renderizarRegistro()
 
     completarFormulario('cliente@empresa.cl')
-    enviarFormulario()
+    await enviarFormulario()
 
     expect(contenedor.textContent).toContain(
       'Utiliza un correo @duoc.cl, @profesor.duoc.cl o @gmail.com.'
@@ -122,22 +119,22 @@ describe('Registro - Gas El Volcán', () => {
     expect(registrarCliente).not.toHaveBeenCalled()
   })
 
-  it('debe registrar correctamente un cliente con datos válidos', () => {
+  it('debe registrar correctamente un cliente con datos válidos', async () => {
     renderizarRegistro()
 
     completarFormulario('cliente@gmail.com')
-    enviarFormulario()
+    await enviarFormulario()
 
     expect(registrarCliente).toHaveBeenCalledTimes(1)
 
     expect(registrarCliente).toHaveBeenCalledWith(
       jasmine.objectContaining({
-        run: '12.345.678-5',
+        run: '123456785',
         nombre: 'Pedro',
         apellidoPaterno: 'Gonzalez',
         apellidoMaterno: 'Munoz',
         correo: 'cliente@gmail.com',
-        clave: '123456',
+        clave: 'Clave1234',
         region: 'Ñuble',
         comuna: 'Chillán',
         calle: 'Av. Argentina',

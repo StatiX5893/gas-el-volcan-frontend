@@ -13,6 +13,7 @@ function ShoppingCart({
 }) {
   const [metodoPago, setMetodoPago] = useState('')
   const [error, setError] = useState('')
+  const [enviando, setEnviando] = useState(false)
   const [direccion, setDireccion] = useState(() => normalizarDireccion(usuario))
 
   const cambiarDireccion = (evento) => {
@@ -33,7 +34,7 @@ function ShoppingCart({
     0
   )
 
-  const confirmarCompra = (simularFallo = false) => {
+  const confirmarCompra = async (simularFallo = false) => {
     if (!metodoPago) {
       setError('Selecciona un método de pago para continuar.')
       return
@@ -47,7 +48,9 @@ function ShoppingCart({
 
     setError('')
 
-    const compraExitosa = finalizarCompra(simularFallo, metodoPago, domicilio.direccion)
+    setEnviando(true)
+    const compraExitosa = await finalizarCompra(simularFallo, metodoPago, domicilio.direccion)
+    setEnviando(false)
 
     if (compraExitosa) {
       navigate('/compra-exitosa')
@@ -180,6 +183,7 @@ function ShoppingCart({
                 <Button
                   type="button"
                   variant="success"
+                  disabled={enviando}
                   onClick={() => confirmarCompra(false)}
                 >
                   Finalizar compra

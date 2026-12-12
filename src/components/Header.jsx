@@ -74,6 +74,11 @@ function Header({ carrito, usuario, cerrarSesion }) {
             </li>
           )}
 
+          {usuario?.rol === 'vendedor' && (
+            <li>
+              <NavLink to="/admin/pedidos" onClick={cerrarMenu}>Pedidos</NavLink>
+            </li>
+          )}
           {usuario?.rol === 'cliente' && (
             <li>
               <NavLink to="/mis-pedidos" onClick={cerrarMenu}>Mis pedidos</NavLink>

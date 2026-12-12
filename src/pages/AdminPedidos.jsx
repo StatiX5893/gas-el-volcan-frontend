@@ -26,7 +26,8 @@ const colores = {
 function AdminPedidos({
   pedidos = [],
   usuarios = [],
-  asignarRepartidor
+  asignarRepartidor,
+  soloLectura = false
 }) {
   const [mensaje, setMensaje] = useState('')
   const [error, setError] = useState('')
@@ -35,11 +36,11 @@ function AdminPedidos({
     (usuario) => usuario.rol === 'repartidor'
   )
 
-  const manejarAsignacion = (pedidoId, repartidorRun) => {
+  const manejarAsignacion = async (pedidoId, repartidorRun) => {
     setMensaje('')
     setError('')
 
-    const resultado = asignarRepartidor(pedidoId, repartidorRun)
+    const resultado = await asignarRepartidor(pedidoId, repartidorRun)
 
     if (!resultado?.correcto) {
       setError(
@@ -161,6 +162,9 @@ function AdminPedidos({
                       </td>
 
                       <td>
+                        {soloLectura ? (
+                          <span>{pedido.repartidorNombre || 'Sin asignar'}</span>
+                        ) : (
                         <Form.Select
                           size="sm"
                           value={pedido.repartidorRun || ''}
@@ -187,6 +191,7 @@ function AdminPedidos({
                             </option>
                           ))}
                         </Form.Select>
+                        )}
                       </td>
                     </tr>
                   ))}

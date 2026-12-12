@@ -124,7 +124,7 @@ function AdminUsuarios({
     setError('')
   }
 
-  const guardarUsuario = (evento) => {
+  const guardarUsuario = async (evento) => {
     evento.preventDefault()
 
     setMensaje('')
@@ -184,7 +184,7 @@ function AdminUsuarios({
       return
     }
 
-    if (!['cliente', 'repartidor'].includes(formulario.rol)) {
+    if (!['cliente', 'repartidor', 'vendedor'].includes(formulario.rol)) {
       setError('Debes seleccionar un tipo de cuenta válido.')
       return
     }
@@ -207,8 +207,8 @@ function AdminUsuarios({
     }
 
     const resultado = editando
-      ? editarUsuario(usuarioEditando, datosValidados)
-      : crearUsuario(datosValidados)
+      ? await editarUsuario(usuarioEditando, datosValidados)
+      : await crearUsuario(datosValidados)
 
     if (!resultado?.correcto) {
       setError(resultado?.mensaje || 'No se pudo guardar el usuario.')
@@ -247,7 +247,7 @@ function AdminUsuarios({
     })
   }
 
-  const confirmarEliminacion = (usuario) => {
+  const confirmarEliminacion = async (usuario) => {
     const confirmar = window.confirm(
       `¿Estás seguro de eliminar la cuenta de ${usuario.nombre}?`
     )
@@ -256,7 +256,7 @@ function AdminUsuarios({
       return
     }
 
-    const resultado = eliminarUsuario(usuario.run)
+    const resultado = await eliminarUsuario(usuario.run)
 
     if (!resultado?.correcto) {
       setError(resultado?.mensaje || 'No se pudo eliminar el usuario.')
@@ -481,6 +481,7 @@ function AdminUsuarios({
                   >
                     <option value="cliente">Cliente</option>
                     <option value="repartidor">Repartidor</option>
+                    <option value="vendedor">Vendedor</option>
                   </Form.Select>
                 </Form.Group>
               </Col>
@@ -547,9 +548,7 @@ function AdminUsuarios({
                               : 'success'
                           }
                         >
-                          {usuario.rol === 'repartidor'
-                            ? 'Repartidor'
-                            : 'Cliente'}
+                          {{ admin: 'Administrador', vendedor: 'Vendedor', repartidor: 'Repartidor' }[usuario.rol] || 'Cliente'}
                         </Badge>
                       </td>
 
@@ -558,6 +557,7 @@ function AdminUsuarios({
                           <Button
                             variant="outline-primary"
                             size="sm"
+                            disabled={usuario.rol === 'admin'}
                             onClick={() => comenzarEdicion(usuario)}
                           >
                             Editar
@@ -566,6 +566,7 @@ function AdminUsuarios({
                           <Button
                             variant="outline-danger"
                             size="sm"
+                            disabled={usuario.rol === 'admin'}
                             onClick={() => confirmarEliminacion(usuario)}
                           >
                             Eliminar

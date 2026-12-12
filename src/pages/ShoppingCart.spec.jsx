@@ -143,8 +143,8 @@ describe('ShoppingCart - Carrito de Gas El Volcán', () => {
     expect(finalizarCompra).not.toHaveBeenCalled()
   })
 
-  it('debe exigir método de pago y finalizar una compra correctamente', () => {
-    finalizarCompra.and.returnValue(true)
+  it('debe exigir método de pago y finalizar una compra correctamente', async () => {
+    finalizarCompra.and.resolveTo(true)
 
     renderizarCarrito()
 
@@ -191,7 +191,7 @@ describe('ShoppingCart - Carrito de Gas El Volcán', () => {
     cambiarCampo('calle', 'Av. Argentina')
     cambiarCampo('numero', '1250')
 
-    act(() => {
+    await act(async () => {
       botonComprar.click()
     })
 

@@ -30,7 +30,7 @@ const validarNombre = (valor) =>
     valor.trim()
   )
 
-function Registro() {
+function Registro({ registrarUsuario: enviarRegistro = registrarUsuarioAPI }) {
   const [formulario, setFormulario] = useState(formularioInicial)
   const [error, setError] = useState('')
   const [mensaje, setMensaje] = useState('')
@@ -126,7 +126,7 @@ function Registro() {
     setCargando(true)
 
     try {
-      await registrarUsuarioAPI({
+      await enviarRegistro({
         run: run.replace(/[.-]/g, '').toUpperCase(),
         nombre: nombre.trim(),
         apellidoPaterno: apellidoPaterno.trim(),
