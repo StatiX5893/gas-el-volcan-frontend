@@ -1,5 +1,10 @@
 #  Gas El Volcán - Frontend
 
+## Evaluación Final Transversal
+
+- [Presentación final con evidencias](./Gas_El_Volcan_Presentacion_EFT_con_Evidencias.pptx)
+- [Especificación de requisitos del sistema, revisión 4.0 EFT](./ERS_Gas_El_Volcan_Revision_4_0_EFT.docx)
+
 ##  Descripción del proyecto
 
 Gas El Volcán es una aplicación web orientada a la
@@ -153,6 +158,20 @@ La aplicación estará disponible normalmente en:
 
 http://localhost:5173
 
+### Arranque conjunto en Windows
+
+1. Inicia MySQL y levanta Spring Boot con el [README del backend](https://github.com/StatiX5893/gas-el-volcan-backend/blob/main/README.md).
+2. Abre otra terminal de PowerShell en la carpeta interna que contiene `package.json`. Ejecuta `npm.cmd ci` la primera vez o cuando cambie `package-lock.json`.
+3. Ejecuta `npm.cmd run dev` y abre [la tienda](http://localhost:5173). Mantén abiertas las terminales de ambos proyectos durante la prueba.
+
+Para ejecutar Karma con Edge y abrir el informe de cobertura:
+
+~~~powershell
+$env:CHROME_BIN = 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
+npm.cmd test
+Invoke-Item .\coverage\index.html
+~~~
+
 ##  Integración con el Backend
 
 La arquitectura Fullstack contempla la comunicación
@@ -216,6 +235,34 @@ $env:CHROME_BIN = "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 npm test
 ```
 
+## Verificación realizada para la transversal
+
+### Pruebas unitarias del frontend
+
+Jasmine y Karma ejecutaron **35 pruebas con Microsoft Edge Headless**. Todas pasaron. El reporte de Istanbul se generó en `coverage/index.html`.
+
+| Métrica | Cobertura |
+| --- | ---: |
+| Sentencias | 75,19 % |
+| Ramas | 61,53 % |
+| Funciones | 72,56 % |
+| Líneas | 76,75 % |
+
+### API REST con Swagger
+
+1. Abrir [Swagger UI](http://localhost:8080/swagger-ui/index.html). La consulta pública `GET /api/v1/productos` devolvió **HTTP 200** y el catálogo en JSON.
+2. Iniciar sesión con una cuenta Administrador en `POST /api/v1/auth/login`. Copiar el campo `token` y pegarlo en **Authorize**, dentro de `bearerAuth`.
+3. Para actualizar, ejecutar `PUT /api/v1/productos/{id}` con los datos completos del producto. La actualización autenticada en `PUT /api/v1/productos/1` devolvió **HTTP 200**.
+
+### Recorrido de compra y reparto
+
+1. Entrar como Cliente, añadir un producto con stock y completar la compra con **Efectivo al recibir**.
+2. Guardar el número que aparece en el comprobante. Desde **Administración → Pedidos**, asignar el pedido a una cuenta Repartidor.
+3. Iniciar sesión como Repartidor y avanzar el pedido por **En preparación**, **En camino** y **Entregado**.
+4. Volver a entrar como Cliente y verificar el mismo pedido en **Mis pedidos**.
+
+La prueba siguió el pedido **PED-000001**, por un cilindro GLP de 5 kg de **$6.500**. El pedido se registró como pendiente y el cliente comprobó el estado **Entregado** después de la actualización del repartidor.
+
 ##  Calidad del código
 
 El proyecto utiliza ESLint para identificar posibles
@@ -273,7 +320,7 @@ https://github.com/StatiX5893/gas-el-volcan-backend
 - Sede: Alameda.
 - Carrera: Ingeniería en Informática.
 - Asignatura: Desarrollo Fullstack II.
-- Evaluación: Evaluación Parcial 3.
+- Evaluación: Evaluación Parcial 3 y Evaluación Final Transversal.
 - Proyecto: Gas El Volcán.
 - Año: 2026.
 
